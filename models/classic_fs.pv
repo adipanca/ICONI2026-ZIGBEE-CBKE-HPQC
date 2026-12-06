@@ -1,0 +1,98 @@
+
+free c: channel.
+type G. type exponent. type key. type skem. type coins. type cakey.
+
+const g: G [data].
+fun exp(G, exponent): G.
+equation forall x:exponent, y:exponent; exp(exp(g,x),y) = exp(exp(g,y),x).
+
+const suite, two, three: bitstring.
+
+(* ECQV implicit certificate (abstraction): binds identity to EC public key *)
+fun capk(cakey): bitstring.
+fun mkcert(bitstring, G, cakey): bitstring.
+reduc forall id:bitstring, P:G, k:cakey; certid(mkcert(id,P,k)) = id.
+reduc forall id:bitstring, P:G, k:cakey; recon(mkcert(id,P,k), capk(k)) = P.
+
+(* hash, KDF, MAC, symmetric encryption *)
+fun h(bitstring): bitstring.
+fun kdfM(bitstring): key.
+fun kdfL(bitstring): key.
+fun mac(key, bitstring): bitstring.
+fun senc(bitstring, key): bitstring.
+reduc forall m:bitstring, k:key; sdec(senc(m,k),k) = m.
+
+(* ML-KEM *)
+fun kempk(skem): bitstring.
+fun kemct(bitstring, coins): bitstring.
+fun kemss(bitstring, coins): bitstring.
+reduc forall sk:skem, r:coins; decap(sk, kemct(kempk(sk), r)) = kemss(kempk(sk), r).
+
+free idA, idB: bitstring [private].
+free idE: bitstring.
+free secI, secR: bitstring [private].
+(* Pre-provisioned, CA (ML-DSA) authenticated Cert^PQ store: binds identity -> ML-KEM key *)
+fun pqdk(bitstring): skem [private].
+
+event sentI(bitstring, bitstring, key).
+event sentR(bitstring, bitstring, key).
+event acceptI(bitstring, bitstring, key).
+event acceptR(bitstring, bitstring, key).
+
+query attacker(secI).
+query attacker(secR).
+
+let Init(idI:bitstring, skI:exponent, certI:bitstring, ekI:bitstring, dkI:skem, pkCA:bitstring) =
+  new x:exponent; new skK:skem; new rR:coins;
+  out(c, (suite, certI));                                   (* M1 *)
+  in(c, (=suite, certR:bitstring));                         (* M2 *)
+  let idR = certid(certR) in
+  let PKR = recon(certR, pkCA) in
+  let X = exp(g,x) in
+  out(c, X);                                                (* M3 *)
+  in(c, Y:G);                                               (* M4 *)
+  let Z = h((exp(Y,x), exp(PKR,x), exp(Y,skI))) in
+  let MacK = kdfM(Z) in let LK = kdfL(Z) in
+  event sentI(idI, idR, LK);
+  out(c, mac(MacK, (two, idI, idR, X, Y)));                 (* M5 *)
+  in(c, macR:bitstring);                                    (* M6 *)
+  if macR = mac(MacK, (three, idR, idI, Y, X)) then
+  if (idR = idA || idR = idB) then
+  event acceptI(idI, idR, LK);
+  out(c, senc(secI, LK)); 0.
+
+let Resp(idR:bitstring, skR:exponent, certR:bitstring, ekR:bitstring, dkR:skem, pkCA:bitstring) =
+  new y:exponent; new r:coins; new rI:coins;
+  in(c, (=suite, certI:bitstring));
+  let idI = certid(certI) in
+  let PKI = recon(certI, pkCA) in
+  out(c, (suite, certR));
+  in(c, X:G);
+  let Y = exp(g,y) in
+  out(c, Y);
+  let Z = h((exp(X,y), exp(X,skR), exp(PKI,y))) in
+  let MacK = kdfM(Z) in let LK = kdfL(Z) in
+  in(c, macI:bitstring);
+  if macI = mac(MacK, (two, idI, idR, X, Y)) then
+  event sentR(idI, idR, LK);
+  out(c, mac(MacK, (three, idR, idI, Y, X)));
+  if (idI = idA || idI = idB) then
+  event acceptR(idI, idR, LK);
+  out(c, senc(secR, LK)); 0.
+
+process
+  new skCA:cakey; let pkCA = capk(skCA) in out(c, pkCA);
+  new skA:exponent; new skB:exponent; let dkA = pqdk(idA) in let dkB = pqdk(idB) in
+  let certA = mkcert(idA, exp(g,skA), skCA) in
+  let certB = mkcert(idB, exp(g,skB), skCA) in
+  let ekA = kempk(dkA) in let ekB = kempk(dkB) in
+  out(c, (ekA, ekB));
+  (
+    
+    (* one compromised (dishonest) registered device E: all its secrets are public *)
+    (new skE:exponent;
+     out(c, (skE, pqdk(idE), mkcert(idE, exp(g,skE), skCA))))
+  | (! Init(idA, skA, certA, ekA, dkA, pkCA))
+  | (! Resp(idB, skB, certB, ekB, dkB, pkCA))
+  | (phase 1; out(c, (skA, skB, dkA, dkB)))
+  )

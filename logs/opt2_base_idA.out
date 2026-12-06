@@ -1,0 +1,413 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{6}let dkA: skem = pqdk(idA) in
+{7}let dkB: skem = pqdk(idB) in
+{8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+{9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{11}let ekB: bitstring = kempk(dkB) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {16}let idI: bitstring = idA in
+    {17}let skI: exponent = skA in
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {21}let refI: bitstring = h((idI,ekA)) in
+    {22}out(c, (suite,certA,refI));
+    {23}in(c, (=suite,certR: bitstring,refR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {26}let ekR: bitstring = kempk(pqdk(idR)) in
+    {27}if (refR = h((idR,ekR))) then
+    {28}let X: G = exp(g,x) in
+    {29}let PKK: bitstring = kempk(skK) in
+    {30}let CR: bitstring = kemct(ekR,rR) in
+    {31}let kR: bitstring = kemss(ekR,rR) in
+    {32}out(c, (X,PKK,CR));
+    {33}in(c, (Y: G,CK: bitstring,CI: bitstring));
+    {34}let kK: bitstring = decap(skK,CK) in
+    {35}let kI: bitstring = decap(dkA,CI) in
+    {36}let TH: bitstring = h((suite,certA,refI,certR,refR,X,PKK,CR,Y,CK,CI)) in
+    {37}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {38}let MacK: key = kdfM((Z,kK,kR,kI,TH)) in
+    {39}let LK: key = kdfL((Z,kK,kR,kI,TH)) in
+    {40}event sentI(idI,idR,LK);
+    {41}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {42}in(c, macR: bitstring);
+    {43}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {44}if ((idR = idA) || (idR = idB)) then
+    {45}event acceptI(idI,idR,LK);
+    {46}out(c, senc(secI,LK))
+) | (
+    {47}!
+    {48}let idR_1: bitstring = idB in
+    {49}let skR: exponent = skB in
+    {50}new y: exponent;
+    {51}new r: coins;
+    {52}new rI: coins;
+    {53}let refR_1: bitstring = h((idR_1,ekB)) in
+    {54}in(c, (=suite,certI: bitstring,refI_1: bitstring));
+    {55}let idI_1: bitstring = certid(certI) in
+    {56}let PKI: G = recon(certI,pkCA) in
+    {57}let ekI: bitstring = kempk(pqdk(idI_1)) in
+    {58}if (refI_1 = h((idI_1,ekI))) then
+    {59}out(c, (suite,certB,refR_1));
+    {60}in(c, (X_1: G,PKK_1: bitstring,CR_1: bitstring));
+    {61}let kR_1: bitstring = decap(dkB,CR_1) in
+    {62}let Y_1: G = exp(g,y) in
+    {63}let CK_1: bitstring = kemct(PKK_1,r) in
+    {64}let kK_1: bitstring = kemss(PKK_1,r) in
+    {65}let CI_1: bitstring = kemct(ekI,rI) in
+    {66}let kI_1: bitstring = kemss(ekI,rI) in
+    {67}out(c, (Y_1,CK_1,CI_1));
+    {68}let TH_1: bitstring = h((suite,certI,refI_1,certB,refR_1,X_1,PKK_1,CR_1,Y_1,CK_1,CI_1)) in
+    {69}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {70}let MacK_1: key = kdfM((Z_1,kK_1,kR_1,kI_1,TH_1)) in
+    {71}let LK_1: key = kdfL((Z_1,kK_1,kR_1,kI_1,TH_1)) in
+    {72}in(c, macI: bitstring);
+    {73}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {74}event sentR(idI_1,idR_1,LK_1);
+    {75}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {76}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {77}event acceptR(idI_1,idR_1,LK_1);
+    {78}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{7}let dkB: skem = pqdk(idB) in
+{11}let ekB: bitstring = kempk(dkB) in
+{6}let dkA: skem = pqdk(idA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {16}let idI: bitstring = idA in
+    {21}let refI: bitstring = h((idI,ekA)) in
+    {8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+    {22}out(c, (suite,certA,refI));
+    {23}in(c, (=suite,certR: bitstring,refR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {26}let ekR: bitstring = kempk(pqdk(idR)) in
+    {27}if (refR = h((idR,ekR))) then
+    {30}let CR: bitstring = kemct(ekR,rR) in
+    {29}let PKK: bitstring = kempk(skK) in
+    {28}let X: G = exp(g,x) in
+    {32}out(c, (X,PKK,CR));
+    {33}in(c, (Y: G,CK: bitstring,CI: bitstring));
+    {34}let kK: bitstring = decap(skK,CK) in
+    {35}let kI: bitstring = decap(dkA,CI) in
+    {17}let skI: exponent = skA in
+    {37}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {36}let TH: bitstring = h((suite,certA,refI,certR,refR,X,PKK,CR,Y,CK,CI)) in
+    {31}let kR: bitstring = kemss(ekR,rR) in
+    {39}let LK: key = kdfL((Z,kK,kR,kI,TH)) in
+    {40}event sentI(idI,idR,LK);
+    {38}let MacK: key = kdfM((Z,kK,kR,kI,TH)) in
+    {41}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {42}in(c, macR: bitstring);
+    {43}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {44}if ((idR = idA) || (idR = idB)) then
+    {45}event acceptI(idI,idR,LK);
+    {46}out(c, senc(secI,LK))
+) | (
+    {47}!
+    {50}new y: exponent;
+    {51}new r: coins;
+    {52}new rI: coins;
+    {54}in(c, (=suite,certI: bitstring,refI_1: bitstring));
+    {55}let idI_1: bitstring = certid(certI) in
+    {56}let PKI: G = recon(certI,pkCA) in
+    {57}let ekI: bitstring = kempk(pqdk(idI_1)) in
+    {58}if (refI_1 = h((idI_1,ekI))) then
+    {48}let idR_1: bitstring = idB in
+    {53}let refR_1: bitstring = h((idR_1,ekB)) in
+    {9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+    {59}out(c, (suite,certB,refR_1));
+    {60}in(c, (X_1: G,PKK_1: bitstring,CR_1: bitstring));
+    {61}let kR_1: bitstring = decap(dkB,CR_1) in
+    {65}let CI_1: bitstring = kemct(ekI,rI) in
+    {63}let CK_1: bitstring = kemct(PKK_1,r) in
+    {62}let Y_1: G = exp(g,y) in
+    {67}out(c, (Y_1,CK_1,CI_1));
+    {72}in(c, macI: bitstring);
+    {49}let skR: exponent = skB in
+    {69}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {68}let TH_1: bitstring = h((suite,certI,refI_1,certB,refR_1,X_1,PKK_1,CR_1,Y_1,CK_1,CI_1)) in
+    {66}let kI_1: bitstring = kemss(ekI,rI) in
+    {64}let kK_1: bitstring = kemss(PKK_1,r) in
+    {70}let MacK_1: key = kdfM((Z_1,kK_1,kR_1,kI_1,TH_1)) in
+    {73}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {71}let LK_1: key = kdfL((Z_1,kK_1,kR_1,kI_1,TH_1)) in
+    {74}event sentR(idI_1,idR_1,LK_1);
+    {75}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {76}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {77}event acceptR(idI_1,idR_1,LK_1);
+    {78}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+-- Query not attacker(idA[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 184 rules (43 with conclusion selected). Queue: 84 rules.
+400 rules inserted. Base: 330 rules (49 with conclusion selected). Queue: 122 rules.
+600 rules inserted. Base: 423 rules (57 with conclusion selected). Queue: 330 rules.
+800 rules inserted. Base: 501 rules (58 with conclusion selected). Queue: 532 rules.
+1000 rules inserted. Base: 609 rules (61 with conclusion selected). Queue: 737 rules.
+1200 rules inserted. Base: 663 rules (68 with conclusion selected). Queue: 801 rules.
+1400 rules inserted. Base: 747 rules (94 with conclusion selected). Queue: 885 rules.
+1600 rules inserted. Base: 808 rules (100 with conclusion selected). Queue: 955 rules.
+1800 rules inserted. Base: 928 rules (104 with conclusion selected). Queue: 1082 rules.
+2000 rules inserted. Base: 1062 rules (142 with conclusion selected). Queue: 1239 rules.
+2200 rules inserted. Base: 1185 rules (178 with conclusion selected). Queue: 1273 rules.
+2400 rules inserted. Base: 1279 rules (219 with conclusion selected). Queue: 1213 rules.
+2600 rules inserted. Base: 1389 rules (260 with conclusion selected). Queue: 1276 rules.
+2800 rules inserted. Base: 1472 rules (260 with conclusion selected). Queue: 1493 rules.
+3000 rules inserted. Base: 1577 rules (264 with conclusion selected). Queue: 1571 rules.
+3200 rules inserted. Base: 1663 rules (264 with conclusion selected). Queue: 1548 rules.
+3400 rules inserted. Base: 1781 rules (265 with conclusion selected). Queue: 1502 rules.
+3600 rules inserted. Base: 1963 rules (281 with conclusion selected). Queue: 1374 rules.
+3800 rules inserted. Base: 2047 rules (299 with conclusion selected). Queue: 1324 rules.
+4000 rules inserted. Base: 2176 rules (312 with conclusion selected). Queue: 1475 rules.
+4200 rules inserted. Base: 2239 rules (320 with conclusion selected). Queue: 1588 rules.
+4400 rules inserted. Base: 2317 rules (320 with conclusion selected). Queue: 1656 rules.
+4600 rules inserted. Base: 2508 rules (324 with conclusion selected). Queue: 1612 rules.
+4800 rules inserted. Base: 2706 rules (351 with conclusion selected). Queue: 1412 rules.
+5000 rules inserted. Base: 2884 rules (372 with conclusion selected). Queue: 1367 rules.
+5200 rules inserted. Base: 3077 rules (385 with conclusion selected). Queue: 1173 rules.
+5400 rules inserted. Base: 3139 rules (394 with conclusion selected). Queue: 1157 rules.
+5600 rules inserted. Base: 3173 rules (402 with conclusion selected). Queue: 1175 rules.
+5800 rules inserted. Base: 3301 rules (452 with conclusion selected). Queue: 1225 rules.
+6000 rules inserted. Base: 3460 rules (498 with conclusion selected). Queue: 1403 rules.
+6200 rules inserted. Base: 3612 rules (498 with conclusion selected). Queue: 1566 rules.
+6400 rules inserted. Base: 3710 rules (515 with conclusion selected). Queue: 1633 rules.
+6600 rules inserted. Base: 3836 rules (563 with conclusion selected). Queue: 1678 rules.
+6800 rules inserted. Base: 3980 rules (617 with conclusion selected). Queue: 1775 rules.
+7000 rules inserted. Base: 4078 rules (619 with conclusion selected). Queue: 1728 rules.
+7200 rules inserted. Base: 4144 rules (619 with conclusion selected). Queue: 1696 rules.
+7400 rules inserted. Base: 4261 rules (619 with conclusion selected). Queue: 1759 rules.
+7600 rules inserted. Base: 4391 rules (619 with conclusion selected). Queue: 1853 rules.
+7800 rules inserted. Base: 4499 rules (619 with conclusion selected). Queue: 1969 rules.
+8000 rules inserted. Base: 4623 rules (619 with conclusion selected). Queue: 2097 rules.
+8200 rules inserted. Base: 4719 rules (623 with conclusion selected). Queue: 2041 rules.
+8400 rules inserted. Base: 4793 rules (623 with conclusion selected). Queue: 1987 rules.
+8600 rules inserted. Base: 4903 rules (631 with conclusion selected). Queue: 1931 rules.
+8800 rules inserted. Base: 5095 rules (657 with conclusion selected). Queue: 1737 rules.
+9000 rules inserted. Base: 5280 rules (675 with conclusion selected). Queue: 1577 rules.
+9200 rules inserted. Base: 5365 rules (675 with conclusion selected). Queue: 1668 rules.
+9400 rules inserted. Base: 5455 rules (675 with conclusion selected). Queue: 1777 rules.
+9600 rules inserted. Base: 5525 rules (675 with conclusion selected). Queue: 1842 rules.
+9800 rules inserted. Base: 5588 rules (675 with conclusion selected). Queue: 1905 rules.
+10000 rules inserted. Base: 5649 rules (675 with conclusion selected). Queue: 1974 rules.
+10200 rules inserted. Base: 5794 rules (684 with conclusion selected). Queue: 1831 rules.
+10400 rules inserted. Base: 5992 rules (719 with conclusion selected). Queue: 1631 rules.
+10600 rules inserted. Base: 6114 rules (727 with conclusion selected). Queue: 1603 rules.
+10800 rules inserted. Base: 6155 rules (727 with conclusion selected). Queue: 1644 rules.
+11000 rules inserted. Base: 6215 rules (727 with conclusion selected). Queue: 1710 rules.
+11200 rules inserted. Base: 6273 rules (727 with conclusion selected). Queue: 1774 rules.
+11400 rules inserted. Base: 6315 rules (727 with conclusion selected). Queue: 1820 rules.
+11600 rules inserted. Base: 6437 rules (727 with conclusion selected). Queue: 1906 rules.
+11800 rules inserted. Base: 6496 rules (727 with conclusion selected). Queue: 1948 rules.
+12000 rules inserted. Base: 6521 rules (727 with conclusion selected). Queue: 1947 rules.
+12200 rules inserted. Base: 6540 rules (727 with conclusion selected). Queue: 1915 rules.
+12400 rules inserted. Base: 6572 rules (727 with conclusion selected). Queue: 1895 rules.
+12600 rules inserted. Base: 6605 rules (727 with conclusion selected). Queue: 1879 rules.
+12800 rules inserted. Base: 6622 rules (727 with conclusion selected). Queue: 1838 rules.
+13000 rules inserted. Base: 6655 rules (727 with conclusion selected). Queue: 1838 rules.
+13200 rules inserted. Base: 6713 rules (727 with conclusion selected). Queue: 1909 rules.
+13400 rules inserted. Base: 6765 rules (727 with conclusion selected). Queue: 1961 rules.
+13600 rules inserted. Base: 6809 rules (727 with conclusion selected). Queue: 2025 rules.
+13800 rules inserted. Base: 6815 rules (727 with conclusion selected). Queue: 2034 rules.
+14000 rules inserted. Base: 6815 rules (727 with conclusion selected). Queue: 2034 rules.
+14200 rules inserted. Base: 6829 rules (727 with conclusion selected). Queue: 2048 rules.
+14400 rules inserted. Base: 6843 rules (727 with conclusion selected). Queue: 2065 rules.
+14600 rules inserted. Base: 6844 rules (727 with conclusion selected). Queue: 2068 rules.
+14800 rules inserted. Base: 6844 rules (727 with conclusion selected). Queue: 2068 rules.
+15000 rules inserted. Base: 6892 rules (727 with conclusion selected). Queue: 2143 rules.
+15200 rules inserted. Base: 6898 rules (727 with conclusion selected). Queue: 2149 rules.
+15400 rules inserted. Base: 6898 rules (727 with conclusion selected). Queue: 2149 rules.
+15600 rules inserted. Base: 6912 rules (727 with conclusion selected). Queue: 2163 rules.
+15800 rules inserted. Base: 6928 rules (727 with conclusion selected). Queue: 2195 rules.
+16000 rules inserted. Base: 6947 rules (743 with conclusion selected). Queue: 2196 rules.
+16200 rules inserted. Base: 6992 rules (743 with conclusion selected). Queue: 2264 rules.
+16400 rules inserted. Base: 6998 rules (743 with conclusion selected). Queue: 2270 rules.
+16600 rules inserted. Base: 7037 rules (743 with conclusion selected). Queue: 2322 rules.
+16800 rules inserted. Base: 7037 rules (743 with conclusion selected). Queue: 2322 rules.
+17000 rules inserted. Base: 7137 rules (743 with conclusion selected). Queue: 2462 rules.
+17200 rules inserted. Base: 7187 rules (743 with conclusion selected). Queue: 2518 rules.
+17400 rules inserted. Base: 7187 rules (743 with conclusion selected). Queue: 2518 rules.
+17600 rules inserted. Base: 7235 rules (743 with conclusion selected). Queue: 2570 rules.
+17800 rules inserted. Base: 7235 rules (743 with conclusion selected). Queue: 2570 rules.
+18000 rules inserted. Base: 7309 rules (743 with conclusion selected). Queue: 2654 rules.
+18200 rules inserted. Base: 7327 rules (743 with conclusion selected). Queue: 2670 rules.
+18400 rules inserted. Base: 7436 rules (743 with conclusion selected). Queue: 2752 rules.
+18600 rules inserted. Base: 7493 rules (743 with conclusion selected). Queue: 2802 rules.
+18800 rules inserted. Base: 7585 rules (743 with conclusion selected). Queue: 2880 rules.
+19000 rules inserted. Base: 7589 rules (743 with conclusion selected). Queue: 2884 rules.
+19200 rules inserted. Base: 7682 rules (743 with conclusion selected). Queue: 2964 rules.
+19400 rules inserted. Base: 7835 rules (743 with conclusion selected). Queue: 3097 rules.
+19600 rules inserted. Base: 7908 rules (743 with conclusion selected). Queue: 3142 rules.
+19800 rules inserted. Base: 7908 rules (743 with conclusion selected). Queue: 3142 rules.
+20000 rules inserted. Base: 7914 rules (743 with conclusion selected). Queue: 3142 rules.
+20200 rules inserted. Base: 7946 rules (743 with conclusion selected). Queue: 3182 rules.
+20400 rules inserted. Base: 7960 rules (743 with conclusion selected). Queue: 3192 rules.
+20600 rules inserted. Base: 8038 rules (743 with conclusion selected). Queue: 3220 rules.
+20800 rules inserted. Base: 8127 rules (743 with conclusion selected). Queue: 3270 rules.
+21000 rules inserted. Base: 8181 rules (743 with conclusion selected). Queue: 3302 rules.
+21200 rules inserted. Base: 8288 rules (743 with conclusion selected). Queue: 3355 rules.
+21400 rules inserted. Base: 8382 rules (743 with conclusion selected). Queue: 3400 rules.
+21600 rules inserted. Base: 8453 rules (743 with conclusion selected). Queue: 3424 rules.
+21800 rules inserted. Base: 8538 rules (743 with conclusion selected). Queue: 3488 rules.
+22000 rules inserted. Base: 8580 rules (743 with conclusion selected). Queue: 3512 rules.
+22200 rules inserted. Base: 8712 rules (743 with conclusion selected). Queue: 3591 rules.
+22400 rules inserted. Base: 8831 rules (743 with conclusion selected). Queue: 3660 rules.
+22600 rules inserted. Base: 8927 rules (743 with conclusion selected). Queue: 3670 rules.
+22800 rules inserted. Base: 8986 rules (743 with conclusion selected). Queue: 3651 rules.
+23000 rules inserted. Base: 9014 rules (743 with conclusion selected). Queue: 3623 rules.
+23200 rules inserted. Base: 9123 rules (743 with conclusion selected). Queue: 3614 rules.
+23400 rules inserted. Base: 9152 rules (743 with conclusion selected). Queue: 3585 rules.
+23600 rules inserted. Base: 9215 rules (743 with conclusion selected). Queue: 3550 rules.
+23800 rules inserted. Base: 9331 rules (743 with conclusion selected). Queue: 3529 rules.
+24000 rules inserted. Base: 9467 rules (743 with conclusion selected). Queue: 3598 rules.
+24200 rules inserted. Base: 9571 rules (743 with conclusion selected). Queue: 3604 rules.
+24400 rules inserted. Base: 9669 rules (743 with conclusion selected). Queue: 3626 rules.
+24600 rules inserted. Base: 9805 rules (743 with conclusion selected). Queue: 3652 rules.
+24800 rules inserted. Base: 9897 rules (743 with conclusion selected). Queue: 3636 rules.
+25000 rules inserted. Base: 10007 rules (743 with conclusion selected). Queue: 3620 rules.
+25200 rules inserted. Base: 10126 rules (743 with conclusion selected). Queue: 3687 rules.
+25400 rules inserted. Base: 10237 rules (743 with conclusion selected). Queue: 3684 rules.
+25600 rules inserted. Base: 10338 rules (743 with conclusion selected). Queue: 3729 rules.
+25800 rules inserted. Base: 10450 rules (743 with conclusion selected). Queue: 3689 rules.
+26000 rules inserted. Base: 10551 rules (743 with conclusion selected). Queue: 3726 rules.
+26200 rules inserted. Base: 10664 rules (743 with conclusion selected). Queue: 3637 rules.
+26400 rules inserted. Base: 10706 rules (743 with conclusion selected). Queue: 3624 rules.
+26600 rules inserted. Base: 10760 rules (743 with conclusion selected). Queue: 3568 rules.
+26800 rules inserted. Base: 10864 rules (743 with conclusion selected). Queue: 3572 rules.
+27000 rules inserted. Base: 10900 rules (743 with conclusion selected). Queue: 3532 rules.
+27200 rules inserted. Base: 11021 rules (743 with conclusion selected). Queue: 3528 rules.
+27400 rules inserted. Base: 11110 rules (743 with conclusion selected). Queue: 3470 rules.
+27600 rules inserted. Base: 11190 rules (743 with conclusion selected). Queue: 3432 rules.
+27800 rules inserted. Base: 11291 rules (743 with conclusion selected). Queue: 3373 rules.
+28000 rules inserted. Base: 11372 rules (743 with conclusion selected). Queue: 3324 rules.
+28200 rules inserted. Base: 11446 rules (743 with conclusion selected). Queue: 3288 rules.
+28400 rules inserted. Base: 11547 rules (743 with conclusion selected). Queue: 3217 rules.
+28600 rules inserted. Base: 11658 rules (743 with conclusion selected). Queue: 3173 rules.
+28800 rules inserted. Base: 11732 rules (743 with conclusion selected). Queue: 3139 rules.
+29000 rules inserted. Base: 11806 rules (743 with conclusion selected). Queue: 3107 rules.
+29200 rules inserted. Base: 11912 rules (743 with conclusion selected). Queue: 3053 rules.
+29400 rules inserted. Base: 11991 rules (743 with conclusion selected). Queue: 3000 rules.
+29600 rules inserted. Base: 12077 rules (743 with conclusion selected). Queue: 2940 rules.
+29800 rules inserted. Base: 12186 rules (743 with conclusion selected). Queue: 2841 rules.
+30000 rules inserted. Base: 12282 rules (743 with conclusion selected). Queue: 2748 rules.
+30200 rules inserted. Base: 12367 rules (743 with conclusion selected). Queue: 2644 rules.
+30400 rules inserted. Base: 12432 rules (743 with conclusion selected). Queue: 2554 rules.
+30600 rules inserted. Base: 12516 rules (743 with conclusion selected). Queue: 2460 rules.
+30800 rules inserted. Base: 12569 rules (743 with conclusion selected). Queue: 2371 rules.
+31000 rules inserted. Base: 12705 rules (743 with conclusion selected). Queue: 2321 rules.
+31200 rules inserted. Base: 12771 rules (743 with conclusion selected). Queue: 2229 rules.
+31400 rules inserted. Base: 12852 rules (743 with conclusion selected). Queue: 2150 rules.
+31600 rules inserted. Base: 12988 rules (743 with conclusion selected). Queue: 2080 rules.
+31800 rules inserted. Base: 13097 rules (743 with conclusion selected). Queue: 1966 rules.
+32000 rules inserted. Base: 13187 rules (743 with conclusion selected). Queue: 1908 rules.
+32200 rules inserted. Base: 13295 rules (743 with conclusion selected). Queue: 1832 rules.
+32400 rules inserted. Base: 13373 rules (743 with conclusion selected). Queue: 1738 rules.
+32600 rules inserted. Base: 13515 rules (743 with conclusion selected). Queue: 1598 rules.
+32800 rules inserted. Base: 13620 rules (743 with conclusion selected). Queue: 1490 rules.
+33000 rules inserted. Base: 13716 rules (743 with conclusion selected). Queue: 1381 rules.
+33200 rules inserted. Base: 13807 rules (743 with conclusion selected). Queue: 1268 rules.
+33400 rules inserted. Base: 13925 rules (743 with conclusion selected). Queue: 1122 rules.
+33600 rules inserted. Base: 14025 rules (743 with conclusion selected). Queue: 976 rules.
+33800 rules inserted. Base: 14184 rules (743 with conclusion selected). Queue: 819 rules.
+34000 rules inserted. Base: 14294 rules (743 with conclusion selected). Queue: 675 rules.
+34200 rules inserted. Base: 14408 rules (743 with conclusion selected). Queue: 515 rules.
+34400 rules inserted. Base: 14548 rules (743 with conclusion selected). Queue: 333 rules.
+34600 rules inserted. Base: 14676 rules (751 with conclusion selected). Queue: 179 rules.
+34800 rules inserted. Base: 14809 rules (751 with conclusion selected). Queue: 38 rules.
+35000 rules inserted. Base: 14879 rules (751 with conclusion selected). Queue: 6 rules.
+Starting query not attacker(idA[])
+goal reachable: attacker(idA[])
+
+Derivation:
+
+1. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[]),h((idA[],kempk(pqdk(idA[]))))) may be sent to the attacker at output {22}.
+attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]),h((idA[],kempk(pqdk(idA[])))))).
+
+2. By 1, the attacker may know (suite,mkcert(idA[],exp(g,skA[]),skCA[]),h((idA[],kempk(pqdk(idA[]))))).
+Using the function 2-proj-3-tuple the attacker may obtain mkcert(idA[],exp(g,skA[]),skCA[]).
+attacker(mkcert(idA[],exp(g,skA[]),skCA[])).
+
+3. By 2, the attacker may know mkcert(idA[],exp(g,skA[]),skCA[]).
+Using the function certid the attacker may obtain idA[].
+attacker(idA[]).
+
+4. By 3, attacker(idA[]).
+The goal is reached, represented in the following fact:
+attacker(idA[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skCA: cakey creating skCA_1 at {1}
+
+out(c, ~M) with ~M = capk(skCA_1) at {3}
+
+new skA: exponent creating skA_1 at {4}
+
+new skB: exponent creating skB_1 at {5}
+
+out(c, (~M_1,~M_2)) with ~M_1 = kempk(pqdk(idA)), ~M_2 = kempk(pqdk(idB)) at {12}
+
+new x: exponent creating x_1 at {18} in copy a
+
+new skK: skem creating skK_1 at {19} in copy a
+
+new rR: coins creating rR_1 at {20} in copy a
+
+out(c, (~M_3,~M_4,~M_5)) with ~M_3 = suite, ~M_4 = mkcert(idA,exp(g,skA_1),skCA_1), ~M_5 = h((idA,kempk(pqdk(idA)))) at {22} in copy a
+
+new skE: exponent creating skE_1 at {13}
+
+out(c, (~M_6,~M_7,~M_8)) with ~M_6 = skE_1, ~M_7 = pqdk(idE), ~M_8 = mkcert(idE,exp(g,skE_1),skCA_1) at {14}
+
+The attacker has the message certid(~M_4) = idA.
+A trace has been found.
+RESULT not attacker(idA[]) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(idA[]) is false.
+
+--------------------------------------------------------------
+

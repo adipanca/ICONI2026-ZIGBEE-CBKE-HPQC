@@ -1,0 +1,284 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{6}let dkA: skem = pqdk(idA) in
+{7}let dkB: skem = pqdk(idB) in
+{8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+{9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{11}let ekB: bitstring = kempk(dkB) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {16}let idI: bitstring = idA in
+    {17}let skI: exponent = skA in
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {21}out(c, (suite,certA));
+    {22}in(c, (=suite,certR: bitstring));
+    {23}let idR: bitstring = certid(certR) in
+    {24}let PKR: G = recon(certR,pkCA) in
+    {25}let X: G = exp(g,x) in
+    {26}out(c, X);
+    {27}in(c, Y: G);
+    {28}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {29}let MacK: key = kdfM(Z) in
+    {30}let LK: key = kdfL(Z) in
+    {31}event sentI(idI,idR,LK);
+    {32}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {33}in(c, macR: bitstring);
+    {34}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {35}if ((idR = idA) || (idR = idB)) then
+    {36}let LKI: key = LK in
+    {37}let MKI: key = MacK in
+    {38}event acceptI(idI,idR,LK);
+    {39}out(c, senc(secI,LK))
+) | (
+    {40}!
+    {41}let idR_1: bitstring = idB in
+    {42}let skR: exponent = skB in
+    {43}new y: exponent;
+    {44}new r: coins;
+    {45}new rI: coins;
+    {46}in(c, (=suite,certI: bitstring));
+    {47}let idI_1: bitstring = certid(certI) in
+    {48}let PKI: G = recon(certI,pkCA) in
+    {49}out(c, (suite,certB));
+    {50}in(c, X_1: G);
+    {51}let Y_1: G = exp(g,y) in
+    {52}out(c, Y_1);
+    {53}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {54}let MacK_1: key = kdfM(Z_1) in
+    {55}let LK_1: key = kdfL(Z_1) in
+    {56}in(c, macI: bitstring);
+    {57}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {58}event sentR(idI_1,idR_1,LK_1);
+    {59}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {60}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {61}let LKR: key = LK_1 in
+    {62}let MKR: key = MacK_1 in
+    {63}event acceptR(idI_1,idR_1,LK_1);
+    {64}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+--  Process 1 (that is, process 0, encoded for secret MKR, secret LKR, secret MKI, secret LKI, with let moved downwards):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{7}let dkB: skem = pqdk(idB) in
+{11}let ekB: bitstring = kempk(dkB) in
+{6}let dkA: skem = pqdk(idA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+    {21}out(c, (suite,certA));
+    {22}in(c, (=suite,certR: bitstring));
+    {23}let idR: bitstring = certid(certR) in
+    {24}let PKR: G = recon(certR,pkCA) in
+    {25}let X: G = exp(g,x) in
+    {26}out(c, X);
+    {27}in(c, Y: G);
+    {17}let skI: exponent = skA in
+    {28}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {30}let LK: key = kdfL(Z) in
+    {16}let idI: bitstring = idA in
+    {31}event sentI(idI,idR,LK);
+    {29}let MacK: key = kdfM(Z) in
+    {32}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {33}in(c, macR: bitstring);
+    {34}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {35}if ((idR = idA) || (idR = idB)) then
+    {36}let LKI: key = LK in
+    {37}event LKI_contains(LKI);
+    {38}let MKI: key = MacK in
+    {39}event MKI_contains(MKI);
+    {40}event acceptI(idI,idR,LK);
+    {41}out(c, senc(secI,LK))
+) | (
+    {42}!
+    {45}new y: exponent;
+    {46}new r: coins;
+    {47}new rI: coins;
+    {48}in(c, (=suite,certI: bitstring));
+    {49}let idI_1: bitstring = certid(certI) in
+    {50}let PKI: G = recon(certI,pkCA) in
+    {9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+    {51}out(c, (suite,certB));
+    {52}in(c, X_1: G);
+    {53}let Y_1: G = exp(g,y) in
+    {54}out(c, Y_1);
+    {58}in(c, macI: bitstring);
+    {44}let skR: exponent = skB in
+    {55}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {56}let MacK_1: key = kdfM(Z_1) in
+    {43}let idR_1: bitstring = idB in
+    {59}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {57}let LK_1: key = kdfL(Z_1) in
+    {60}event sentR(idI_1,idR_1,LK_1);
+    {61}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {62}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {63}let LKR: key = LK_1 in
+    {64}event LKR_contains(LKR);
+    {65}let MKR: key = MacK_1 in
+    {66}event MKR_contains(MKR);
+    {67}event acceptR(idI_1,idR_1,LK_1);
+    {68}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+-- Query secret LKI encoded as not (event(LKI_contains(v)) && attacker(v)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 194 rules (44 with conclusion selected). Queue: 115 rules.
+400 rules inserted. Base: 379 rules (87 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 539 rules (118 with conclusion selected). Queue: 262 rules.
+800 rules inserted. Base: 647 rules (121 with conclusion selected). Queue: 349 rules.
+1000 rules inserted. Base: 739 rules (127 with conclusion selected). Queue: 455 rules.
+1200 rules inserted. Base: 839 rules (143 with conclusion selected). Queue: 564 rules.
+1400 rules inserted. Base: 946 rules (143 with conclusion selected). Queue: 695 rules.
+1600 rules inserted. Base: 968 rules (143 with conclusion selected). Queue: 721 rules.
+1800 rules inserted. Base: 1006 rules (143 with conclusion selected). Queue: 731 rules.
+2000 rules inserted. Base: 1046 rules (143 with conclusion selected). Queue: 775 rules.
+2200 rules inserted. Base: 1098 rules (143 with conclusion selected). Queue: 833 rules.
+2400 rules inserted. Base: 1158 rules (143 with conclusion selected). Queue: 837 rules.
+2600 rules inserted. Base: 1189 rules (143 with conclusion selected). Queue: 864 rules.
+2800 rules inserted. Base: 1245 rules (143 with conclusion selected). Queue: 917 rules.
+3000 rules inserted. Base: 1313 rules (143 with conclusion selected). Queue: 829 rules.
+3200 rules inserted. Base: 1397 rules (153 with conclusion selected). Queue: 731 rules.
+3400 rules inserted. Base: 1470 rules (159 with conclusion selected). Queue: 651 rules.
+3600 rules inserted. Base: 1545 rules (159 with conclusion selected). Queue: 562 rules.
+3800 rules inserted. Base: 1658 rules (159 with conclusion selected). Queue: 423 rules.
+4000 rules inserted. Base: 1793 rules (159 with conclusion selected). Queue: 272 rules.
+4200 rules inserted. Base: 1919 rules (159 with conclusion selected). Queue: 112 rules.
+Starting query secret LKI
+RESULT secret LKI is true.
+-- Query secret MKI encoded as not (event(MKI_contains(v)) && attacker(v)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 194 rules (44 with conclusion selected). Queue: 115 rules.
+400 rules inserted. Base: 379 rules (87 with conclusion selected). Queue: 149 rules.
+600 rules inserted. Base: 539 rules (118 with conclusion selected). Queue: 262 rules.
+800 rules inserted. Base: 647 rules (121 with conclusion selected). Queue: 349 rules.
+1000 rules inserted. Base: 739 rules (127 with conclusion selected). Queue: 455 rules.
+1200 rules inserted. Base: 839 rules (143 with conclusion selected). Queue: 564 rules.
+1400 rules inserted. Base: 946 rules (143 with conclusion selected). Queue: 695 rules.
+1600 rules inserted. Base: 968 rules (143 with conclusion selected). Queue: 721 rules.
+1800 rules inserted. Base: 1006 rules (143 with conclusion selected). Queue: 731 rules.
+2000 rules inserted. Base: 1046 rules (143 with conclusion selected). Queue: 775 rules.
+2200 rules inserted. Base: 1098 rules (143 with conclusion selected). Queue: 833 rules.
+2400 rules inserted. Base: 1158 rules (143 with conclusion selected). Queue: 837 rules.
+2600 rules inserted. Base: 1189 rules (143 with conclusion selected). Queue: 864 rules.
+2800 rules inserted. Base: 1245 rules (143 with conclusion selected). Queue: 917 rules.
+3000 rules inserted. Base: 1313 rules (143 with conclusion selected). Queue: 829 rules.
+3200 rules inserted. Base: 1397 rules (153 with conclusion selected). Queue: 731 rules.
+3400 rules inserted. Base: 1470 rules (159 with conclusion selected). Queue: 651 rules.
+3600 rules inserted. Base: 1545 rules (159 with conclusion selected). Queue: 562 rules.
+3800 rules inserted. Base: 1658 rules (159 with conclusion selected). Queue: 423 rules.
+4000 rules inserted. Base: 1793 rules (159 with conclusion selected). Queue: 272 rules.
+4200 rules inserted. Base: 1919 rules (159 with conclusion selected). Queue: 112 rules.
+Starting query secret MKI
+RESULT secret MKI is true.
+-- Query secret LKR encoded as not (event(LKR_contains(v)) && attacker(v)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 194 rules (44 with conclusion selected). Queue: 115 rules.
+400 rules inserted. Base: 373 rules (95 with conclusion selected). Queue: 137 rules.
+600 rules inserted. Base: 525 rules (118 with conclusion selected). Queue: 259 rules.
+800 rules inserted. Base: 656 rules (127 with conclusion selected). Queue: 320 rules.
+1000 rules inserted. Base: 705 rules (127 with conclusion selected). Queue: 419 rules.
+1200 rules inserted. Base: 839 rules (151 with conclusion selected). Queue: 532 rules.
+1400 rules inserted. Base: 943 rules (151 with conclusion selected). Queue: 664 rules.
+1600 rules inserted. Base: 986 rules (151 with conclusion selected). Queue: 698 rules.
+1800 rules inserted. Base: 1013 rules (151 with conclusion selected). Queue: 719 rules.
+2000 rules inserted. Base: 1053 rules (151 with conclusion selected). Queue: 765 rules.
+2200 rules inserted. Base: 1109 rules (151 with conclusion selected). Queue: 809 rules.
+2400 rules inserted. Base: 1146 rules (151 with conclusion selected). Queue: 816 rules.
+2600 rules inserted. Base: 1189 rules (151 with conclusion selected). Queue: 882 rules.
+2800 rules inserted. Base: 1250 rules (151 with conclusion selected). Queue: 928 rules.
+3000 rules inserted. Base: 1322 rules (151 with conclusion selected). Queue: 840 rules.
+3200 rules inserted. Base: 1403 rules (159 with conclusion selected). Queue: 763 rules.
+3400 rules inserted. Base: 1481 rules (159 with conclusion selected). Queue: 663 rules.
+3600 rules inserted. Base: 1544 rules (159 with conclusion selected). Queue: 581 rules.
+3800 rules inserted. Base: 1648 rules (159 with conclusion selected). Queue: 442 rules.
+4000 rules inserted. Base: 1775 rules (159 with conclusion selected). Queue: 291 rules.
+4200 rules inserted. Base: 1915 rules (159 with conclusion selected). Queue: 126 rules.
+Starting query secret LKR
+RESULT secret LKR is true.
+-- Query secret MKR encoded as not (event(MKR_contains(v)) && attacker(v)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 194 rules (44 with conclusion selected). Queue: 115 rules.
+400 rules inserted. Base: 373 rules (95 with conclusion selected). Queue: 137 rules.
+600 rules inserted. Base: 525 rules (118 with conclusion selected). Queue: 259 rules.
+800 rules inserted. Base: 656 rules (127 with conclusion selected). Queue: 320 rules.
+1000 rules inserted. Base: 705 rules (127 with conclusion selected). Queue: 419 rules.
+1200 rules inserted. Base: 839 rules (151 with conclusion selected). Queue: 532 rules.
+1400 rules inserted. Base: 943 rules (151 with conclusion selected). Queue: 664 rules.
+1600 rules inserted. Base: 986 rules (151 with conclusion selected). Queue: 698 rules.
+1800 rules inserted. Base: 1013 rules (151 with conclusion selected). Queue: 719 rules.
+2000 rules inserted. Base: 1053 rules (151 with conclusion selected). Queue: 765 rules.
+2200 rules inserted. Base: 1109 rules (151 with conclusion selected). Queue: 809 rules.
+2400 rules inserted. Base: 1146 rules (151 with conclusion selected). Queue: 816 rules.
+2600 rules inserted. Base: 1189 rules (151 with conclusion selected). Queue: 882 rules.
+2800 rules inserted. Base: 1250 rules (151 with conclusion selected). Queue: 928 rules.
+3000 rules inserted. Base: 1322 rules (151 with conclusion selected). Queue: 840 rules.
+3200 rules inserted. Base: 1403 rules (159 with conclusion selected). Queue: 763 rules.
+3400 rules inserted. Base: 1481 rules (159 with conclusion selected). Queue: 663 rules.
+3600 rules inserted. Base: 1544 rules (159 with conclusion selected). Queue: 581 rules.
+3800 rules inserted. Base: 1648 rules (159 with conclusion selected). Queue: 442 rules.
+4000 rules inserted. Base: 1775 rules (159 with conclusion selected). Queue: 291 rules.
+4200 rules inserted. Base: 1915 rules (159 with conclusion selected). Queue: 126 rules.
+Starting query secret MKR
+RESULT secret MKR is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query secret LKI is true.
+
+Query secret MKI is true.
+
+Query secret LKR is true.
+
+Query secret MKR is true.
+
+--------------------------------------------------------------
+

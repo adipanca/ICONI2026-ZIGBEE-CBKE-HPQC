@@ -1,0 +1,582 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{6}let dkA: skem = pqdk(idA) in
+{7}let dkB: skem = pqdk(idB) in
+{8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+{9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{11}let ekB: bitstring = kempk(dkB) in
+{12}out(c, (ekA,ekB));
+(
+    {13}out(c, (skA,skB,skCA))
+) | (
+    {14}new skE: exponent;
+    {15}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {16}!
+    {17}let idI: bitstring = idA in
+    {18}let skI: exponent = skA in
+    {19}new x: exponent;
+    {20}new skK: skem;
+    {21}new rR: coins;
+    {22}out(c, (suite,certA));
+    {23}in(c, (=suite,certR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {26}let X: G = exp(g,x) in
+    {27}out(c, X);
+    {28}in(c, Y: G);
+    {29}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {30}let MacK: key = kdfM(Z) in
+    {31}let LK: key = kdfL(Z) in
+    {32}event sentI(idI,idR,LK);
+    {33}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {34}in(c, macR: bitstring);
+    {35}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {36}if ((idR = idA) || (idR = idB)) then
+    {37}event acceptI(idI,idR,LK);
+    {38}out(c, senc(secI,LK))
+) | (
+    {39}!
+    {40}let idR_1: bitstring = idB in
+    {41}let skR: exponent = skB in
+    {42}new y: exponent;
+    {43}new r: coins;
+    {44}new rI: coins;
+    {45}in(c, (=suite,certI: bitstring));
+    {46}let idI_1: bitstring = certid(certI) in
+    {47}let PKI: G = recon(certI,pkCA) in
+    {48}out(c, (suite,certB));
+    {49}in(c, X_1: G);
+    {50}let Y_1: G = exp(g,y) in
+    {51}out(c, Y_1);
+    {52}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {53}let MacK_1: key = kdfM(Z_1) in
+    {54}let LK_1: key = kdfL(Z_1) in
+    {55}in(c, macI: bitstring);
+    {56}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {57}event sentR(idI_1,idR_1,LK_1);
+    {58}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {59}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {60}event acceptR(idI_1,idR_1,LK_1);
+    {61}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{7}let dkB: skem = pqdk(idB) in
+{11}let ekB: bitstring = kempk(dkB) in
+{6}let dkA: skem = pqdk(idA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{12}out(c, (ekA,ekB));
+(
+    {13}out(c, (skA,skB,skCA))
+) | (
+    {14}new skE: exponent;
+    {15}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {16}!
+    {19}new x: exponent;
+    {20}new skK: skem;
+    {21}new rR: coins;
+    {8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+    {22}out(c, (suite,certA));
+    {23}in(c, (=suite,certR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {26}let X: G = exp(g,x) in
+    {27}out(c, X);
+    {28}in(c, Y: G);
+    {18}let skI: exponent = skA in
+    {29}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {31}let LK: key = kdfL(Z) in
+    {17}let idI: bitstring = idA in
+    {32}event sentI(idI,idR,LK);
+    {30}let MacK: key = kdfM(Z) in
+    {33}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {34}in(c, macR: bitstring);
+    {35}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {36}if ((idR = idA) || (idR = idB)) then
+    {37}event acceptI(idI,idR,LK);
+    {38}out(c, senc(secI,LK))
+) | (
+    {39}!
+    {42}new y: exponent;
+    {43}new r: coins;
+    {44}new rI: coins;
+    {45}in(c, (=suite,certI: bitstring));
+    {46}let idI_1: bitstring = certid(certI) in
+    {47}let PKI: G = recon(certI,pkCA) in
+    {9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+    {48}out(c, (suite,certB));
+    {49}in(c, X_1: G);
+    {50}let Y_1: G = exp(g,y) in
+    {51}out(c, Y_1);
+    {55}in(c, macI: bitstring);
+    {41}let skR: exponent = skB in
+    {52}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {53}let MacK_1: key = kdfM(Z_1) in
+    {40}let idR_1: bitstring = idB in
+    {56}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {54}let LK_1: key = kdfL(Z_1) in
+    {57}event sentR(idI_1,idR_1,LK_1);
+    {58}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {59}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {60}event acceptR(idI_1,idR_1,LK_1);
+    {61}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+-- Query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 192 rules (44 with conclusion selected). Queue: 102 rules.
+400 rules inserted. Base: 329 rules (79 with conclusion selected). Queue: 143 rules.
+600 rules inserted. Base: 500 rules (113 with conclusion selected). Queue: 222 rules.
+800 rules inserted. Base: 593 rules (113 with conclusion selected). Queue: 308 rules.
+1000 rules inserted. Base: 708 rules (125 with conclusion selected). Queue: 409 rules.
+1200 rules inserted. Base: 810 rules (129 with conclusion selected). Queue: 500 rules.
+1400 rules inserted. Base: 908 rules (129 with conclusion selected). Queue: 559 rules.
+1600 rules inserted. Base: 977 rules (129 with conclusion selected). Queue: 607 rules.
+1800 rules inserted. Base: 1029 rules (129 with conclusion selected). Queue: 658 rules.
+2000 rules inserted. Base: 1085 rules (129 with conclusion selected). Queue: 665 rules.
+2200 rules inserted. Base: 1138 rules (129 with conclusion selected). Queue: 714 rules.
+2400 rules inserted. Base: 1192 rules (129 with conclusion selected). Queue: 647 rules.
+2600 rules inserted. Base: 1264 rules (129 with conclusion selected). Queue: 539 rules.
+2800 rules inserted. Base: 1325 rules (145 with conclusion selected). Queue: 484 rules.
+3000 rules inserted. Base: 1359 rules (145 with conclusion selected). Queue: 411 rules.
+3200 rules inserted. Base: 1412 rules (149 with conclusion selected). Queue: 339 rules.
+3400 rules inserted. Base: 1449 rules (151 with conclusion selected). Queue: 268 rules.
+3600 rules inserted. Base: 1502 rules (163 with conclusion selected). Queue: 222 rules.
+3800 rules inserted. Base: 1558 rules (189 with conclusion selected). Queue: 183 rules.
+4000 rules inserted. Base: 1645 rules (227 with conclusion selected). Queue: 142 rules.
+4200 rules inserted. Base: 1794 rules (275 with conclusion selected). Queue: 101 rules.
+4400 rules inserted. Base: 1778 rules (284 with conclusion selected). Queue: 88 rules.
+4600 rules inserted. Base: 1786 rules (288 with conclusion selected). Queue: 116 rules.
+4800 rules inserted. Base: 1729 rules (306 with conclusion selected). Queue: 32 rules.
+Starting query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k))
+goal reachable: inj-event(acceptI(idA[],idB[],kdfL(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))),@occ37_1)
+Abbreviations:
+x_1 = x[!1 = @sid]
+@occ37_1 = @occ37[macR = mac(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))),(three,idB[],idA[],g,exp(g,x_1))),Y = g,certR = mkcert(idB[],g,skCA[]),!1 = @sid]
+
+Derivation:
+Abbreviations:
+x_1 = x[!1 = @sid]
+@occ37_1 = @occ37[macR = mac(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))),(three,idB[],idA[],g,exp(g,x_1))),Y = g,certR = mkcert(idB[],g,skCA[]),!1 = @sid]
+
+1. The message (skA[],skB[],skCA[]) may be sent to the attacker at output {13}.
+attacker((skA[],skB[],skCA[])).
+
+2. By 1, the attacker may know (skA[],skB[],skCA[]).
+Using the function 3-proj-3-tuple the attacker may obtain skCA[].
+attacker(skCA[]).
+
+3. Using the function g the attacker may obtain g.
+attacker(g).
+
+4. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) may be sent to the attacker at output {22}.
+attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))).
+
+5. By 4, the attacker may know (suite,mkcert(idA[],exp(g,skA[]),skCA[])).
+Using the function 2-proj-2-tuple the attacker may obtain mkcert(idA[],exp(g,skA[]),skCA[]).
+attacker(mkcert(idA[],exp(g,skA[]),skCA[])).
+
+6. Using the function suite the attacker may obtain suite.
+attacker(suite).
+
+7. By 6, the attacker may know suite.
+By 5, the attacker may know mkcert(idA[],exp(g,skA[]),skCA[]).
+Using the function 2-tuple the attacker may obtain (suite,mkcert(idA[],exp(g,skA[]),skCA[])).
+attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))).
+
+8. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) that the attacker may have by 7 may be received at input {45}.
+So the message (suite,mkcert(idB[],exp(g,skB[]),skCA[])) may be sent to the attacker at output {48}.
+attacker((suite,mkcert(idB[],exp(g,skB[]),skCA[]))).
+
+9. By 8, the attacker may know (suite,mkcert(idB[],exp(g,skB[]),skCA[])).
+Using the function 2-proj-2-tuple the attacker may obtain mkcert(idB[],exp(g,skB[]),skCA[]).
+attacker(mkcert(idB[],exp(g,skB[]),skCA[])).
+
+10. By 9, the attacker may know mkcert(idB[],exp(g,skB[]),skCA[]).
+Using the function certid the attacker may obtain idB[].
+attacker(idB[]).
+
+11. By 10, the attacker may know idB[].
+By 3, the attacker may know g.
+By 2, the attacker may know skCA[].
+Using the function mkcert the attacker may obtain mkcert(idB[],g,skCA[]).
+attacker(mkcert(idB[],g,skCA[])).
+
+12. By 6, the attacker may know suite.
+By 11, the attacker may know mkcert(idB[],g,skCA[]).
+Using the function 2-tuple the attacker may obtain (suite,mkcert(idB[],g,skCA[])).
+attacker((suite,mkcert(idB[],g,skCA[]))).
+
+13. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) that the attacker may have by 7 may be received at input {23}.
+So the message exp(g,x_1) may be sent to the attacker at output {27}.
+attacker(exp(g,x_1)).
+
+14. By 5, the attacker may know mkcert(idA[],exp(g,skA[]),skCA[]).
+Using the function certid the attacker may obtain idA[].
+attacker(idA[]).
+
+15. Using the function three the attacker may obtain three.
+attacker(three).
+
+16. By 15, the attacker may know three.
+By 10, the attacker may know idB[].
+By 14, the attacker may know idA[].
+By 3, the attacker may know g.
+By 13, the attacker may know exp(g,x_1).
+Using the function 5-tuple the attacker may obtain (three,idB[],idA[],g,exp(g,x_1)).
+attacker((three,idB[],idA[],g,exp(g,x_1))).
+
+17. By 1, the attacker may know (skA[],skB[],skCA[]).
+Using the function 1-proj-3-tuple the attacker may obtain skA[].
+attacker(skA[]).
+
+18. By 3, the attacker may know g.
+By 17, the attacker may know skA[].
+Using the function exp the attacker may obtain exp(g,skA[]).
+attacker(exp(g,skA[])).
+
+19. By 13, the attacker may know exp(g,x_1).
+By 13, the attacker may know exp(g,x_1).
+By 18, the attacker may know exp(g,skA[]).
+Using the function 3-tuple the attacker may obtain (exp(g,x_1),exp(g,x_1),exp(g,skA[])).
+attacker((exp(g,x_1),exp(g,x_1),exp(g,skA[]))).
+
+20. By 19, the attacker may know (exp(g,x_1),exp(g,x_1),exp(g,skA[])).
+Using the function h the attacker may obtain h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))).
+attacker(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))).
+
+21. By 20, the attacker may know h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))).
+Using the function kdfM the attacker may obtain kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))).
+attacker(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))).
+
+22. By 21, the attacker may know kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))).
+By 16, the attacker may know (three,idB[],idA[],g,exp(g,x_1)).
+Using the function mac the attacker may obtain mac(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))),(three,idB[],idA[],g,exp(g,x_1))).
+attacker(mac(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))),(three,idB[],idA[],g,exp(g,x_1)))).
+
+23. The message (suite,mkcert(idB[],g,skCA[])) that the attacker may have by 12 may be received at input {23}.
+The message g that the attacker may have by 3 may be received at input {28}.
+The message mac(kdfM(h((exp(g,x_1),exp(g,x_1),exp(g,skA[])))),(three,idB[],idA[],g,exp(g,x_1))) that the attacker may have by 22 may be received at input {34}.
+So event acceptI(idA[],idB[],kdfL(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))) may be executed at {37} in session @sid.
+inj-event(acceptI(idA[],idB[],kdfL(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))),@occ37_1).
+
+24. By 23, inj-event(acceptI(idA[],idB[],kdfL(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))),@occ37_1).
+The goal is reached, represented in the following fact:
+inj-event(acceptI(idA[],idB[],kdfL(h((exp(g,x_1),exp(g,x_1),exp(g,skA[]))))),@occ37_1).
+
+
+Unification of attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))) and attacker((suite,mkcert(idB[],g,skCA[]))) failed or made a constraint become false at the input at occurrence {23}
+Try adding a [precise] option on it.
+Trying with the initial derivation tree instead.
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skCA: cakey creating skCA_1 at {1}
+
+out(c, ~M) with ~M = capk(skCA_1) at {3}
+
+new skA: exponent creating skA_1 at {4}
+
+new skB: exponent creating skB_1 at {5}
+
+out(c, (~M_1,~M_2)) with ~M_1 = kempk(pqdk(idA)), ~M_2 = kempk(pqdk(idB)) at {12}
+
+new y: exponent creating y_1 at {42} in copy a
+
+new r: coins creating r_1 at {43} in copy a
+
+new rI: coins creating rI_1 at {44} in copy a
+
+new x: exponent creating x_2 at {19} in copy a_1
+
+new skK: skem creating skK_1 at {20} in copy a_1
+
+new rR: coins creating rR_1 at {21} in copy a_1
+
+out(c, (~M_3,~M_4)) with ~M_3 = suite, ~M_4 = mkcert(idA,exp(g,skA_1),skCA_1) at {22} in copy a_1
+
+new x: exponent creating x_3 at {19} in copy a_2
+
+new skK: skem creating skK_2 at {20} in copy a_2
+
+new rR: coins creating rR_2 at {21} in copy a_2
+
+out(c, (~M_5,~M_6)) with ~M_5 = suite, ~M_6 = mkcert(idA,exp(g,skA_1),skCA_1) at {22} in copy a_2
+
+new skE: exponent creating skE_1 at {14}
+
+out(c, (~M_7,~M_8,~M_9)) with ~M_7 = skE_1, ~M_8 = pqdk(idE), ~M_9 = mkcert(idE,exp(g,skE_1),skCA_1) at {15}
+
+out(c, (~M_10,~M_11,~M_12)) with ~M_10 = skA_1, ~M_11 = skB_1, ~M_12 = skCA_1 at {13}
+
+in(c, (suite,~M_4)) with ~M_4 = mkcert(idA,exp(g,skA_1),skCA_1) at {45} in copy a
+
+out(c, (~M_13,~M_14)) with ~M_13 = suite, ~M_14 = mkcert(idB,exp(g,skB_1),skCA_1) at {48} in copy a
+
+in(c, (suite,mkcert(certid(~M_14),g,~M_12))) with mkcert(certid(~M_14),g,~M_12) = mkcert(idB,g,skCA_1) at {23} in copy a_1
+
+out(c, ~M_15) with ~M_15 = exp(g,x_2) at {27} in copy a_1
+
+in(c, g) at {28} in copy a_1
+
+event sentI(idA,idB,kdfL(h((exp(g,x_2),exp(g,x_2),exp(g,skA_1))))) at {32} in copy a_1
+
+out(c, ~M_16) with ~M_16 = mac(kdfM(h((exp(g,x_2),exp(g,x_2),exp(g,skA_1)))),(two,idA,idB,exp(g,x_2),g)) at {33} in copy a_1
+
+in(c, mac(kdfM(h((~M_15,~M_15,exp(g,~M_10)))),(three,certid(~M_14),certid(~M_4),g,~M_15))) with mac(kdfM(h((~M_15,~M_15,exp(g,~M_10)))),(three,certid(~M_14),certid(~M_4),g,~M_15)) = mac(kdfM(h((exp(g,x_2),exp(g,x_2),exp(g,skA_1)))),(three,idB,idA,g,exp(g,x_2))) at {34} in copy a_1
+
+event acceptI(idA,idB,kdfL(h((exp(g,x_2),exp(g,x_2),exp(g,skA_1))))) at {37} in copy a_1 (goal)
+
+The event acceptI(idA,idB,kdfL(h((exp(g,x_2),exp(g,x_2),exp(g,skA_1))))) is executed at {37} in copy a_1.
+A trace has been found.
+RESULT inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) is false.
+RESULT (even event(acceptI(a,b,k)) ==> event(sentR(a,b,k)) is false.)
+-- Query inj-event(acceptR(a,b,k)) ==> inj-event(sentI(a,b,k)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 192 rules (44 with conclusion selected). Queue: 102 rules.
+400 rules inserted. Base: 325 rules (83 with conclusion selected). Queue: 147 rules.
+600 rules inserted. Base: 484 rules (113 with conclusion selected). Queue: 218 rules.
+800 rules inserted. Base: 586 rules (113 with conclusion selected). Queue: 311 rules.
+1000 rules inserted. Base: 709 rules (137 with conclusion selected). Queue: 397 rules.
+1200 rules inserted. Base: 812 rules (137 with conclusion selected). Queue: 501 rules.
+1400 rules inserted. Base: 883 rules (137 with conclusion selected). Queue: 535 rules.
+1600 rules inserted. Base: 959 rules (137 with conclusion selected). Queue: 598 rules.
+1800 rules inserted. Base: 1025 rules (137 with conclusion selected). Queue: 647 rules.
+2000 rules inserted. Base: 1085 rules (137 with conclusion selected). Queue: 679 rules.
+2200 rules inserted. Base: 1122 rules (137 with conclusion selected). Queue: 723 rules.
+2400 rules inserted. Base: 1181 rules (137 with conclusion selected). Queue: 670 rules.
+2600 rules inserted. Base: 1244 rules (145 with conclusion selected). Queue: 605 rules.
+2800 rules inserted. Base: 1306 rules (145 with conclusion selected). Queue: 519 rules.
+3000 rules inserted. Base: 1329 rules (145 with conclusion selected). Queue: 446 rules.
+3200 rules inserted. Base: 1393 rules (147 with conclusion selected). Queue: 374 rules.
+3400 rules inserted. Base: 1428 rules (147 with conclusion selected). Queue: 299 rules.
+3600 rules inserted. Base: 1477 rules (156 with conclusion selected). Queue: 257 rules.
+3800 rules inserted. Base: 1525 rules (177 with conclusion selected). Queue: 211 rules.
+4000 rules inserted. Base: 1604 rules (210 with conclusion selected). Queue: 168 rules.
+4200 rules inserted. Base: 1723 rules (247 with conclusion selected). Queue: 130 rules.
+4400 rules inserted. Base: 1818 rules (270 with conclusion selected). Queue: 99 rules.
+4600 rules inserted. Base: 1763 rules (275 with conclusion selected). Queue: 97 rules.
+4800 rules inserted. Base: 1744 rules (285 with conclusion selected). Queue: 83 rules.
+Starting query inj-event(acceptR(a,b,k)) ==> inj-event(sentI(a,b,k))
+goal reachable: inj-event(acceptR(idB[],idB[],kdfL(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))),@occ60_1)
+Abbreviations:
+y_1 = y[!1 = @sid]
+@occ60_1 = @occ60[macI = mac(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))),(two,idB[],idB[],g,exp(g,y_1))),X_1 = g,certI = mkcert(idB[],g,skCA[]),!1 = @sid]
+
+Derivation:
+Abbreviations:
+y_1 = y[!1 = @sid]
+@occ60_1 = @occ60[macI = mac(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))),(two,idB[],idB[],g,exp(g,y_1))),X_1 = g,certI = mkcert(idB[],g,skCA[]),!1 = @sid]
+
+1. The message (skA[],skB[],skCA[]) may be sent to the attacker at output {13}.
+attacker((skA[],skB[],skCA[])).
+
+2. By 1, the attacker may know (skA[],skB[],skCA[]).
+Using the function 3-proj-3-tuple the attacker may obtain skCA[].
+attacker(skCA[]).
+
+3. Using the function g the attacker may obtain g.
+attacker(g).
+
+4. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) may be sent to the attacker at output {22}.
+attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))).
+
+5. By 4, the attacker may know (suite,mkcert(idA[],exp(g,skA[]),skCA[])).
+Using the function 2-proj-2-tuple the attacker may obtain mkcert(idA[],exp(g,skA[]),skCA[]).
+attacker(mkcert(idA[],exp(g,skA[]),skCA[])).
+
+6. Using the function suite the attacker may obtain suite.
+attacker(suite).
+
+7. By 6, the attacker may know suite.
+By 5, the attacker may know mkcert(idA[],exp(g,skA[]),skCA[]).
+Using the function 2-tuple the attacker may obtain (suite,mkcert(idA[],exp(g,skA[]),skCA[])).
+attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))).
+
+8. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) that the attacker may have by 7 may be received at input {45}.
+So the message (suite,mkcert(idB[],exp(g,skB[]),skCA[])) may be sent to the attacker at output {48}.
+attacker((suite,mkcert(idB[],exp(g,skB[]),skCA[]))).
+
+9. By 8, the attacker may know (suite,mkcert(idB[],exp(g,skB[]),skCA[])).
+Using the function 2-proj-2-tuple the attacker may obtain mkcert(idB[],exp(g,skB[]),skCA[]).
+attacker(mkcert(idB[],exp(g,skB[]),skCA[])).
+
+10. By 9, the attacker may know mkcert(idB[],exp(g,skB[]),skCA[]).
+Using the function certid the attacker may obtain idB[].
+attacker(idB[]).
+
+11. By 10, the attacker may know idB[].
+By 3, the attacker may know g.
+By 2, the attacker may know skCA[].
+Using the function mkcert the attacker may obtain mkcert(idB[],g,skCA[]).
+attacker(mkcert(idB[],g,skCA[])).
+
+12. By 6, the attacker may know suite.
+By 11, the attacker may know mkcert(idB[],g,skCA[]).
+Using the function 2-tuple the attacker may obtain (suite,mkcert(idB[],g,skCA[])).
+attacker((suite,mkcert(idB[],g,skCA[]))).
+
+13. The attacker has some term X_2.
+attacker(X_2).
+
+14. The message (suite,mkcert(idA[],exp(g,skA[]),skCA[])) that the attacker may have by 7 may be received at input {45}.
+The message X_2 that the attacker may have by 13 may be received at input {49}.
+So the message exp(g,y_1) may be sent to the attacker at output {51}.
+attacker(exp(g,y_1)).
+
+15. Using the function two the attacker may obtain two.
+attacker(two).
+
+16. By 15, the attacker may know two.
+By 10, the attacker may know idB[].
+By 10, the attacker may know idB[].
+By 3, the attacker may know g.
+By 14, the attacker may know exp(g,y_1).
+Using the function 5-tuple the attacker may obtain (two,idB[],idB[],g,exp(g,y_1)).
+attacker((two,idB[],idB[],g,exp(g,y_1))).
+
+17. By 1, the attacker may know (skA[],skB[],skCA[]).
+Using the function 2-proj-3-tuple the attacker may obtain skB[].
+attacker(skB[]).
+
+18. By 3, the attacker may know g.
+By 17, the attacker may know skB[].
+Using the function exp the attacker may obtain exp(g,skB[]).
+attacker(exp(g,skB[])).
+
+19. By 14, the attacker may know exp(g,y_1).
+By 18, the attacker may know exp(g,skB[]).
+By 14, the attacker may know exp(g,y_1).
+Using the function 3-tuple the attacker may obtain (exp(g,y_1),exp(g,skB[]),exp(g,y_1)).
+attacker((exp(g,y_1),exp(g,skB[]),exp(g,y_1))).
+
+20. By 19, the attacker may know (exp(g,y_1),exp(g,skB[]),exp(g,y_1)).
+Using the function h the attacker may obtain h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))).
+attacker(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))).
+
+21. By 20, the attacker may know h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))).
+Using the function kdfM the attacker may obtain kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))).
+attacker(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))).
+
+22. By 21, the attacker may know kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))).
+By 16, the attacker may know (two,idB[],idB[],g,exp(g,y_1)).
+Using the function mac the attacker may obtain mac(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))),(two,idB[],idB[],g,exp(g,y_1))).
+attacker(mac(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))),(two,idB[],idB[],g,exp(g,y_1)))).
+
+23. The message (suite,mkcert(idB[],g,skCA[])) that the attacker may have by 12 may be received at input {45}.
+The message g that the attacker may have by 3 may be received at input {49}.
+The message mac(kdfM(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1)))),(two,idB[],idB[],g,exp(g,y_1))) that the attacker may have by 22 may be received at input {55}.
+So event acceptR(idB[],idB[],kdfL(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))) may be executed at {60} in session @sid.
+inj-event(acceptR(idB[],idB[],kdfL(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))),@occ60_1).
+
+24. By 23, inj-event(acceptR(idB[],idB[],kdfL(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))),@occ60_1).
+The goal is reached, represented in the following fact:
+inj-event(acceptR(idB[],idB[],kdfL(h((exp(g,y_1),exp(g,skB[]),exp(g,y_1))))),@occ60_1).
+
+
+Unification of attacker((suite,mkcert(idA[],exp(g,skA[]),skCA[]))) and attacker((suite,mkcert(idB[],g,skCA[]))) failed or made a constraint become false at the input at occurrence {45}
+Try adding a [precise] option on it.
+Trying with the initial derivation tree instead.
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skCA: cakey creating skCA_1 at {1}
+
+out(c, ~M) with ~M = capk(skCA_1) at {3}
+
+new skA: exponent creating skA_1 at {4}
+
+new skB: exponent creating skB_1 at {5}
+
+out(c, (~M_1,~M_2)) with ~M_1 = kempk(pqdk(idA)), ~M_2 = kempk(pqdk(idB)) at {12}
+
+new y: exponent creating y_2 at {42} in copy a
+
+new r: coins creating r_1 at {43} in copy a
+
+new rI: coins creating rI_1 at {44} in copy a
+
+new y: exponent creating y_3 at {42} in copy a_1
+
+new r: coins creating r_2 at {43} in copy a_1
+
+new rI: coins creating rI_2 at {44} in copy a_1
+
+new x: exponent creating x_1 at {19} in copy a_2
+
+new skK: skem creating skK_1 at {20} in copy a_2
+
+new rR: coins creating rR_1 at {21} in copy a_2
+
+out(c, (~M_3,~M_4)) with ~M_3 = suite, ~M_4 = mkcert(idA,exp(g,skA_1),skCA_1) at {22} in copy a_2
+
+new skE: exponent creating skE_1 at {14}
+
+out(c, (~M_5,~M_6,~M_7)) with ~M_5 = skE_1, ~M_6 = pqdk(idE), ~M_7 = mkcert(idE,exp(g,skE_1),skCA_1) at {15}
+
+out(c, (~M_8,~M_9,~M_10)) with ~M_8 = skA_1, ~M_9 = skB_1, ~M_10 = skCA_1 at {13}
+
+in(c, (suite,~M_4)) with ~M_4 = mkcert(idA,exp(g,skA_1),skCA_1) at {45} in copy a_1
+
+out(c, (~M_11,~M_12)) with ~M_11 = suite, ~M_12 = mkcert(idB,exp(g,skB_1),skCA_1) at {48} in copy a_1
+
+in(c, (suite,mkcert(certid(~M_12),g,~M_10))) with mkcert(certid(~M_12),g,~M_10) = mkcert(idB,g,skCA_1) at {45} in copy a
+
+out(c, (~M_13,~M_14)) with ~M_13 = suite, ~M_14 = mkcert(idB,exp(g,skB_1),skCA_1) at {48} in copy a
+
+in(c, g) at {49} in copy a
+
+out(c, ~M_15) with ~M_15 = exp(g,y_2) at {51} in copy a
+
+in(c, mac(kdfM(h((~M_15,exp(g,~M_9),~M_15))),(two,certid(~M_12),certid(~M_12),g,~M_15))) with mac(kdfM(h((~M_15,exp(g,~M_9),~M_15))),(two,certid(~M_12),certid(~M_12),g,~M_15)) = mac(kdfM(h((exp(g,y_2),exp(g,skB_1),exp(g,y_2)))),(two,idB,idB,g,exp(g,y_2))) at {55} in copy a
+
+event sentR(idB,idB,kdfL(h((exp(g,y_2),exp(g,skB_1),exp(g,y_2))))) at {57} in copy a
+
+out(c, ~M_16) with ~M_16 = mac(kdfM(h((exp(g,y_2),exp(g,skB_1),exp(g,y_2)))),(three,idB,idB,exp(g,y_2),g)) at {58} in copy a
+
+event acceptR(idB,idB,kdfL(h((exp(g,y_2),exp(g,skB_1),exp(g,y_2))))) at {60} in copy a (goal)
+
+The event acceptR(idB,idB,kdfL(h((exp(g,y_2),exp(g,skB_1),exp(g,y_2))))) is executed at {60} in copy a.
+A trace has been found.
+RESULT inj-event(acceptR(a,b,k)) ==> inj-event(sentI(a,b,k)) is false.
+RESULT (even event(acceptR(a,b,k)) ==> event(sentI(a,b,k)) is false.)
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) is false.
+
+Query inj-event(acceptR(a,b,k)) ==> inj-event(sentI(a,b,k)) is false.
+
+--------------------------------------------------------------
+

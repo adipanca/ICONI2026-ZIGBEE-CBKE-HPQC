@@ -1,0 +1,224 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{6}let dkA: skem = pqdk(idA) in
+{7}let dkB: skem = pqdk(idB) in
+{8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+{9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{11}let ekB: bitstring = kempk(dkB) in
+{12}out(c, (ekA,ekB));
+(
+    {13}out(c, (skA,dkA))
+) | (
+    {14}new skE: exponent;
+    {15}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {16}!
+    {17}let idI: bitstring = idA in
+    {18}let skI: exponent = skA in
+    {19}new x: exponent;
+    {20}new skK: skem;
+    {21}new rR: coins;
+    {22}out(c, (suite,certA));
+    {23}in(c, (=suite,certR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {26}let X: G = exp(g,x) in
+    {27}let PKK: bitstring = kempk(skK) in
+    {28}out(c, (X,PKK));
+    {29}in(c, (Y: G,CK: bitstring));
+    {30}let kK: bitstring = decap(skK,CK) in
+    {31}let TH: bitstring = h((suite,certA,certR,X,PKK,Y,CK)) in
+    {32}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {33}let MacK: key = kdfM((Z,kK,TH)) in
+    {34}let LK: key = kdfL((Z,kK,TH)) in
+    {35}event sentI(idI,idR,LK);
+    {36}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {37}in(c, macR: bitstring);
+    {38}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {39}if (idR = idB) then
+    {40}let LKI: key = LK in
+    {41}let MKI: key = MacK in
+    {42}event acceptI(idI,idR,LK);
+    {43}out(c, senc(secI,LK))
+) | (
+    {44}!
+    {45}let idR_1: bitstring = idB in
+    {46}let skR: exponent = skB in
+    {47}new y: exponent;
+    {48}new r: coins;
+    {49}new rI: coins;
+    {50}in(c, (=suite,certI: bitstring));
+    {51}let idI_1: bitstring = certid(certI) in
+    {52}let PKI: G = recon(certI,pkCA) in
+    {53}out(c, (suite,certB));
+    {54}in(c, (X_1: G,PKK_1: bitstring));
+    {55}let Y_1: G = exp(g,y) in
+    {56}let CK_1: bitstring = kemct(PKK_1,r) in
+    {57}let kK_1: bitstring = kemss(PKK_1,r) in
+    {58}out(c, (Y_1,CK_1));
+    {59}let TH_1: bitstring = h((suite,certI,certB,X_1,PKK_1,Y_1,CK_1)) in
+    {60}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {61}let MacK_1: key = kdfM((Z_1,kK_1,TH_1)) in
+    {62}let LK_1: key = kdfL((Z_1,kK_1,TH_1)) in
+    {63}in(c, macI: bitstring);
+    {64}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {65}event sentR(idI_1,idR_1,LK_1);
+    {66}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {67}if (idI_1 = idB) then
+    {68}let LKR: key = LK_1 in
+    {69}let MKR: key = MacK_1 in
+    {70}event acceptR(idI_1,idR_1,LK_1);
+    {71}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{7}let dkB: skem = pqdk(idB) in
+{11}let ekB: bitstring = kempk(dkB) in
+{6}let dkA: skem = pqdk(idA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{12}out(c, (ekA,ekB));
+(
+    {13}out(c, (skA,dkA))
+) | (
+    {14}new skE: exponent;
+    {15}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {16}!
+    {19}new x: exponent;
+    {20}new skK: skem;
+    {21}new rR: coins;
+    {8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+    {22}out(c, (suite,certA));
+    {23}in(c, (=suite,certR: bitstring));
+    {24}let idR: bitstring = certid(certR) in
+    {25}let PKR: G = recon(certR,pkCA) in
+    {27}let PKK: bitstring = kempk(skK) in
+    {26}let X: G = exp(g,x) in
+    {28}out(c, (X,PKK));
+    {29}in(c, (Y: G,CK: bitstring));
+    {30}let kK: bitstring = decap(skK,CK) in
+    {18}let skI: exponent = skA in
+    {32}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {31}let TH: bitstring = h((suite,certA,certR,X,PKK,Y,CK)) in
+    {34}let LK: key = kdfL((Z,kK,TH)) in
+    {17}let idI: bitstring = idA in
+    {35}event sentI(idI,idR,LK);
+    {33}let MacK: key = kdfM((Z,kK,TH)) in
+    {36}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {37}in(c, macR: bitstring);
+    {38}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {39}if (idR = idB) then
+    {42}event acceptI(idI,idR,LK);
+    {43}out(c, senc(secI,LK))
+) | (
+    {44}!
+    {47}new y: exponent;
+    {48}new r: coins;
+    {49}new rI: coins;
+    {50}in(c, (=suite,certI: bitstring));
+    {51}let idI_1: bitstring = certid(certI) in
+    {52}let PKI: G = recon(certI,pkCA) in
+    {9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+    {53}out(c, (suite,certB));
+    {54}in(c, (X_1: G,PKK_1: bitstring));
+    {56}let CK_1: bitstring = kemct(PKK_1,r) in
+    {55}let Y_1: G = exp(g,y) in
+    {58}out(c, (Y_1,CK_1));
+    {63}in(c, macI: bitstring);
+    {46}let skR: exponent = skB in
+    {60}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {59}let TH_1: bitstring = h((suite,certI,certB,X_1,PKK_1,Y_1,CK_1)) in
+    {57}let kK_1: bitstring = kemss(PKK_1,r) in
+    {61}let MacK_1: key = kdfM((Z_1,kK_1,TH_1)) in
+    {45}let idR_1: bitstring = idB in
+    {64}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {62}let LK_1: key = kdfL((Z_1,kK_1,TH_1)) in
+    {65}event sentR(idI_1,idR_1,LK_1);
+    {66}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {67}if (idI_1 = idB) then
+    {70}event acceptR(idI_1,idR_1,LK_1);
+    {71}out(c, senc(secR,LK_1))
+) | (
+    0
+)
+
+-- Query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 180 rules (46 with conclusion selected). Queue: 96 rules.
+400 rules inserted. Base: 297 rules (68 with conclusion selected). Queue: 195 rules.
+600 rules inserted. Base: 413 rules (114 with conclusion selected). Queue: 185 rules.
+800 rules inserted. Base: 602 rules (177 with conclusion selected). Queue: 183 rules.
+1000 rules inserted. Base: 756 rules (195 with conclusion selected). Queue: 247 rules.
+1200 rules inserted. Base: 842 rules (195 with conclusion selected). Queue: 349 rules.
+1400 rules inserted. Base: 964 rules (195 with conclusion selected). Queue: 482 rules.
+1600 rules inserted. Base: 1050 rules (203 with conclusion selected). Queue: 572 rules.
+1800 rules inserted. Base: 1094 rules (203 with conclusion selected). Queue: 633 rules.
+2000 rules inserted. Base: 1109 rules (203 with conclusion selected). Queue: 648 rules.
+2200 rules inserted. Base: 1138 rules (203 with conclusion selected). Queue: 685 rules.
+2400 rules inserted. Base: 1228 rules (203 with conclusion selected). Queue: 796 rules.
+2600 rules inserted. Base: 1265 rules (203 with conclusion selected). Queue: 832 rules.
+2800 rules inserted. Base: 1363 rules (203 with conclusion selected). Queue: 909 rules.
+3000 rules inserted. Base: 1496 rules (203 with conclusion selected). Queue: 1023 rules.
+3200 rules inserted. Base: 1603 rules (203 with conclusion selected). Queue: 1134 rules.
+3400 rules inserted. Base: 1605 rules (203 with conclusion selected). Queue: 1140 rules.
+3600 rules inserted. Base: 1657 rules (203 with conclusion selected). Queue: 1210 rules.
+3800 rules inserted. Base: 1729 rules (203 with conclusion selected). Queue: 1268 rules.
+4000 rules inserted. Base: 1754 rules (203 with conclusion selected). Queue: 1296 rules.
+4200 rules inserted. Base: 1778 rules (203 with conclusion selected). Queue: 1327 rules.
+4400 rules inserted. Base: 1827 rules (203 with conclusion selected). Queue: 1280 rules.
+4600 rules inserted. Base: 1815 rules (203 with conclusion selected). Queue: 1280 rules.
+4800 rules inserted. Base: 1809 rules (203 with conclusion selected). Queue: 1274 rules.
+5000 rules inserted. Base: 1807 rules (203 with conclusion selected). Queue: 1248 rules.
+5200 rules inserted. Base: 1863 rules (203 with conclusion selected). Queue: 1164 rules.
+5400 rules inserted. Base: 1953 rules (203 with conclusion selected). Queue: 1060 rules.
+5600 rules inserted. Base: 2043 rules (203 with conclusion selected). Queue: 946 rules.
+5800 rules inserted. Base: 2103 rules (203 with conclusion selected). Queue: 874 rules.
+6000 rules inserted. Base: 2175 rules (203 with conclusion selected). Queue: 762 rules.
+6200 rules inserted. Base: 2232 rules (203 with conclusion selected). Queue: 669 rules.
+6400 rules inserted. Base: 2356 rules (219 with conclusion selected). Queue: 525 rules.
+6600 rules inserted. Base: 2461 rules (219 with conclusion selected). Queue: 386 rules.
+6800 rules inserted. Base: 2595 rules (219 with conclusion selected). Queue: 222 rules.
+7000 rules inserted. Base: 2700 rules (219 with conclusion selected). Queue: 107 rules.
+7200 rules inserted. Base: 2793 rules (219 with conclusion selected). Queue: 12 rules.
+7400 rules inserted. Base: 2877 rules (219 with conclusion selected). Queue: 44 rules.
+Starting query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k))
+goal reachable: b-inj-event(sentR(idA[],idB[],kdfL((h((exp(exp(g,x_1),y_1),exp(exp(g,skB[]),x_1),exp(exp(g,skA[]),y_1))),kemss(kempk(skK_1),r_1),h((suite,mkcert(idA[],exp(g,skA[]),skCA[]),mkcert(idB[],exp(g,skB[]),skCA[]),exp(g,x_1),kempk(skK_1),exp(g,y_1),kemct(kempk(skK_1),r_1)))))),@occ65_1) -> inj-event(acceptI(idA[],idB[],kdfL((h((exp(exp(g,x_1),y_1),exp(exp(g,skB[]),x_1),exp(exp(g,skA[]),y_1))),kemss(kempk(skK_1),r_1),h((suite,mkcert(idA[],exp(g,skA[]),skCA[]),mkcert(idB[],exp(g,skB[]),skCA[]),exp(g,x_1),kempk(skK_1),exp(g,y_1),kemct(kempk(skK_1),r_1)))))),@occ42_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+x_1 = x[!1 = @sid]
+y_1 = y[!1 = @sid_1]
+skK_1 = skK[!1 = @sid]
+r_1 = r[!1 = @sid_1]
+@occ42_1 = @occ42[macR = mac(kdfM((h((exp(exp(g,x_1),y_1),exp(exp(g,skB[]),x_1),exp(exp(g,skA[]),y_1))),kemss(kempk(skK_1),r_1),h((suite,mkcert(idA[],exp(g,skA[]),skCA[]),mkcert(idB[],exp(g,skB[]),skCA[]),exp(g,x_1),kempk(skK_1),exp(g,y_1),kemct(kempk(skK_1),r_1))))),(three,idB[],idA[],exp(g,y_1),exp(g,x_1))),CK = kemct(kempk(skK_1),r_1),Y = exp(g,y_1),certR = mkcert(idB[],exp(g,skB[]),skCA[]),!1 = @sid]
+@occ65_1 = @occ65[macI = mac(kdfM((h((exp(exp(g,x_1),y_1),exp(exp(g,skB[]),x_1),exp(exp(g,skA[]),y_1))),kemss(kempk(skK_1),r_1),h((suite,mkcert(idA[],exp(g,skA[]),skCA[]),mkcert(idB[],exp(g,skB[]),skCA[]),exp(g,x_1),kempk(skK_1),exp(g,y_1),kemct(kempk(skK_1),r_1))))),(two,idA[],idB[],exp(g,x_1),exp(g,y_1))),PKK_1 = kempk(skK_1),X_1 = exp(g,x_1),certI = mkcert(idA[],exp(g,skA[]),skCA[]),!1 = @sid_1]
+RESULT inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query inj-event(acceptI(a,b,k)) ==> inj-event(sentR(a,b,k)) is true.
+
+--------------------------------------------------------------
+

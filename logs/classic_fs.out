@@ -1,0 +1,208 @@
+Linear part:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Completing equations...
+Completed equations:
+exp(exp(g,x),y) = exp(exp(g,y),x)
+Convergent part: No equation.
+Process 0 (that is, the initial process):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{6}let dkA: skem = pqdk(idA) in
+{7}let dkB: skem = pqdk(idB) in
+{8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+{9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{11}let ekB: bitstring = kempk(dkB) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {16}let idI: bitstring = idA in
+    {17}let skI: exponent = skA in
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {21}out(c, (suite,certA));
+    {22}in(c, (=suite,certR: bitstring));
+    {23}let idR: bitstring = certid(certR) in
+    {24}let PKR: G = recon(certR,pkCA) in
+    {25}let X: G = exp(g,x) in
+    {26}out(c, X);
+    {27}in(c, Y: G);
+    {28}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {29}let MacK: key = kdfM(Z) in
+    {30}let LK: key = kdfL(Z) in
+    {31}event sentI(idI,idR,LK);
+    {32}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {33}in(c, macR: bitstring);
+    {34}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {35}if ((idR = idA) || (idR = idB)) then
+    {36}event acceptI(idI,idR,LK);
+    {37}out(c, senc(secI,LK))
+) | (
+    {38}!
+    {39}let idR_1: bitstring = idB in
+    {40}let skR: exponent = skB in
+    {41}new y: exponent;
+    {42}new r: coins;
+    {43}new rI: coins;
+    {44}in(c, (=suite,certI: bitstring));
+    {45}let idI_1: bitstring = certid(certI) in
+    {46}let PKI: G = recon(certI,pkCA) in
+    {47}out(c, (suite,certB));
+    {48}in(c, X_1: G);
+    {49}let Y_1: G = exp(g,y) in
+    {50}out(c, Y_1);
+    {51}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {52}let MacK_1: key = kdfM(Z_1) in
+    {53}let LK_1: key = kdfL(Z_1) in
+    {54}in(c, macI: bitstring);
+    {55}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {56}event sentR(idI_1,idR_1,LK_1);
+    {57}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {58}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {59}event acceptR(idI_1,idR_1,LK_1);
+    {60}out(c, senc(secR,LK_1))
+) | (
+    {61}phase 1;
+    {62}out(c, (skA,skB,dkA,dkB))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skCA: cakey;
+{2}let pkCA: bitstring = capk(skCA) in
+{3}out(c, pkCA);
+{4}new skA: exponent;
+{5}new skB: exponent;
+{7}let dkB: skem = pqdk(idB) in
+{11}let ekB: bitstring = kempk(dkB) in
+{6}let dkA: skem = pqdk(idA) in
+{10}let ekA: bitstring = kempk(dkA) in
+{12}out(c, (ekA,ekB));
+(
+    {13}new skE: exponent;
+    {14}out(c, (skE,pqdk(idE),mkcert(idE,exp(g,skE),skCA)))
+) | (
+    {15}!
+    {18}new x: exponent;
+    {19}new skK: skem;
+    {20}new rR: coins;
+    {8}let certA: bitstring = mkcert(idA,exp(g,skA),skCA) in
+    {21}out(c, (suite,certA));
+    {22}in(c, (=suite,certR: bitstring));
+    {23}let idR: bitstring = certid(certR) in
+    {24}let PKR: G = recon(certR,pkCA) in
+    {25}let X: G = exp(g,x) in
+    {26}out(c, X);
+    {27}in(c, Y: G);
+    {17}let skI: exponent = skA in
+    {28}let Z: bitstring = h((exp(Y,x),exp(PKR,x),exp(Y,skI))) in
+    {30}let LK: key = kdfL(Z) in
+    {16}let idI: bitstring = idA in
+    {31}event sentI(idI,idR,LK);
+    {29}let MacK: key = kdfM(Z) in
+    {32}out(c, mac(MacK,(two,idI,idR,X,Y)));
+    {33}in(c, macR: bitstring);
+    {34}if (macR = mac(MacK,(three,idR,idI,Y,X))) then
+    {35}if ((idR = idA) || (idR = idB)) then
+    {36}event acceptI(idI,idR,LK);
+    {37}out(c, senc(secI,LK))
+) | (
+    {38}!
+    {41}new y: exponent;
+    {42}new r: coins;
+    {43}new rI: coins;
+    {44}in(c, (=suite,certI: bitstring));
+    {45}let idI_1: bitstring = certid(certI) in
+    {46}let PKI: G = recon(certI,pkCA) in
+    {9}let certB: bitstring = mkcert(idB,exp(g,skB),skCA) in
+    {47}out(c, (suite,certB));
+    {48}in(c, X_1: G);
+    {49}let Y_1: G = exp(g,y) in
+    {50}out(c, Y_1);
+    {54}in(c, macI: bitstring);
+    {40}let skR: exponent = skB in
+    {51}let Z_1: bitstring = h((exp(X_1,y),exp(X_1,skR),exp(PKI,y))) in
+    {52}let MacK_1: key = kdfM(Z_1) in
+    {39}let idR_1: bitstring = idB in
+    {55}if (macI = mac(MacK_1,(two,idI_1,idR_1,X_1,Y_1))) then
+    {53}let LK_1: key = kdfL(Z_1) in
+    {56}event sentR(idI_1,idR_1,LK_1);
+    {57}out(c, mac(MacK_1,(three,idR_1,idI_1,Y_1,X_1)));
+    {58}if ((idI_1 = idA) || (idI_1 = idB)) then
+    {59}event acceptR(idI_1,idR_1,LK_1);
+    {60}out(c, senc(secR,LK_1))
+) | (
+    {61}phase 1;
+    {62}out(c, (skA,skB,dkA,dkB))
+)
+
+-- Query not attacker_p1(secI[]) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 193 rules (72 with conclusion selected). Queue: 85 rules.
+400 rules inserted. Base: 373 rules (121 with conclusion selected). Queue: 126 rules.
+600 rules inserted. Base: 521 rules (154 with conclusion selected). Queue: 198 rules.
+800 rules inserted. Base: 637 rules (163 with conclusion selected). Queue: 266 rules.
+1000 rules inserted. Base: 720 rules (173 with conclusion selected). Queue: 386 rules.
+1200 rules inserted. Base: 849 rules (179 with conclusion selected). Queue: 524 rules.
+1400 rules inserted. Base: 893 rules (179 with conclusion selected). Queue: 554 rules.
+1600 rules inserted. Base: 924 rules (179 with conclusion selected). Queue: 585 rules.
+1800 rules inserted. Base: 972 rules (179 with conclusion selected). Queue: 640 rules.
+2000 rules inserted. Base: 1025 rules (179 with conclusion selected). Queue: 640 rules.
+2200 rules inserted. Base: 1063 rules (179 with conclusion selected). Queue: 694 rules.
+2400 rules inserted. Base: 1142 rules (179 with conclusion selected). Queue: 685 rules.
+2600 rules inserted. Base: 1247 rules (187 with conclusion selected). Queue: 620 rules.
+2800 rules inserted. Base: 1317 rules (187 with conclusion selected). Queue: 526 rules.
+3000 rules inserted. Base: 1386 rules (187 with conclusion selected). Queue: 430 rules.
+3200 rules inserted. Base: 1533 rules (187 with conclusion selected). Queue: 324 rules.
+3400 rules inserted. Base: 1660 rules (187 with conclusion selected). Queue: 162 rules.
+3600 rules inserted. Base: 1811 rules (187 with conclusion selected). Queue: 75 rules.
+3800 rules inserted. Base: 1908 rules (187 with conclusion selected). Queue: 10 rules.
+Starting query not attacker_p1(secI[])
+RESULT not attacker_p1(secI[]) is true.
+-- Query not attacker_p1(secR[]) in process 1.
+Translating the process into Horn clauses...
+Termination warning: Selecting an hypothesis matching the conclusion.
+In case of non-termination, try a noselect declaration implying the following one:
+   noselect PKI_1:G, id:bitstring; attacker(mkcert(id,PKI_1,skCA[])).
+Completing...
+200 rules inserted. Base: 193 rules (72 with conclusion selected). Queue: 85 rules.
+400 rules inserted. Base: 373 rules (121 with conclusion selected). Queue: 126 rules.
+600 rules inserted. Base: 521 rules (154 with conclusion selected). Queue: 198 rules.
+800 rules inserted. Base: 637 rules (163 with conclusion selected). Queue: 266 rules.
+1000 rules inserted. Base: 720 rules (173 with conclusion selected). Queue: 386 rules.
+1200 rules inserted. Base: 849 rules (179 with conclusion selected). Queue: 524 rules.
+1400 rules inserted. Base: 893 rules (179 with conclusion selected). Queue: 554 rules.
+1600 rules inserted. Base: 924 rules (179 with conclusion selected). Queue: 585 rules.
+1800 rules inserted. Base: 972 rules (179 with conclusion selected). Queue: 640 rules.
+2000 rules inserted. Base: 1025 rules (179 with conclusion selected). Queue: 640 rules.
+2200 rules inserted. Base: 1063 rules (179 with conclusion selected). Queue: 694 rules.
+2400 rules inserted. Base: 1142 rules (179 with conclusion selected). Queue: 685 rules.
+2600 rules inserted. Base: 1247 rules (187 with conclusion selected). Queue: 620 rules.
+2800 rules inserted. Base: 1317 rules (187 with conclusion selected). Queue: 526 rules.
+3000 rules inserted. Base: 1386 rules (187 with conclusion selected). Queue: 430 rules.
+3200 rules inserted. Base: 1533 rules (187 with conclusion selected). Queue: 324 rules.
+3400 rules inserted. Base: 1660 rules (187 with conclusion selected). Queue: 162 rules.
+3600 rules inserted. Base: 1811 rules (187 with conclusion selected). Queue: 75 rules.
+3800 rules inserted. Base: 1908 rules (187 with conclusion selected). Queue: 10 rules.
+Starting query not attacker_p1(secR[])
+RESULT not attacker_p1(secR[]) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_p1(secI[]) is true.
+
+Query not attacker_p1(secR[]) is true.
+
+--------------------------------------------------------------
+
